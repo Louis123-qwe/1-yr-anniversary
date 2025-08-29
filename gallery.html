@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Friendship Gallery</title>
+  <link rel="stylesheet" href="vorda.css">
+  <style>
+    .gallery-container {
+      text-align: center;
+      width: 95%;
+      margin: 20px auto;
+    }
+
+    .gallery-container h1 {
+      margin-bottom: 20px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(5, auto);
+      gap: 20px;
+      justify-items: center;
+    }
+
+    .gallery-item {
+      width: 100%;
+      max-width: 250px;
+      aspect-ratio: 1/1;
+      border: 4px solid transparent;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 15px var(--neon);
+      animation: borderGlow 5s linear infinite;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes borderGlow {
+      0%   { border-color: #ff0080; box-shadow: 0 0 20px #ff0080; }
+      25%  { border-color: #00f7ff; box-shadow: 0 0 20px #00f7ff; }
+      50%  { border-color: #39ff14; box-shadow: 0 0 20px #39ff14; }
+      75%  { border-color: #ffea00; box-shadow: 0 0 20px #ffea00; }
+      100% { border-color: #ff0080; box-shadow: 0 0 20px #ff0080; }
+    }
+
+    .back-link {
+      margin-top: 20px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="gallery-container">
+    <h1>📸 Friendship Gallery</h1>
+    <p>Our 1 year journey together ❤️</p>
+
+    <div class="gallery-grid">
+      <div class="gallery-item"><img src="ludek1.jpg" alt="Memory 1"></div>
+      <div class="gallery-item"><img src=" ludek2.jpg" alt="Memory 2"></div>
+      <div class="gallery-item"><img src="vorda2.jpg" alt="Memory 3"></div>
+      <div class="gallery-item"><img src="vorda3.jpg" alt="Memory 4"></div>
+      <div class="gallery-item"><img src="ludek3.jpg" alt="Memory 5"></div>
+      <div class="gallery-item"><img src="Vorda.jpg" alt="Memory 6"></div>
+      <div class="gallery-item"><img src="ludek4.jpg" alt="Memory 7"></div>
+      <div class="gallery-item"><img src="images/img8.jpg" alt="Memory 8"></div>
+      <div class="gallery-item"><img src="images/img9.jpg" alt="Memory 9"></div>
+      <div class="gallery-item"><img src="images/img10.jpg" alt="Memory 10"></div>
+    </div>
+
+    <a href="menu.html" class="btn back-link">⬅ Back to Menu</a>
+  </div>
+
+</body>
+</html>

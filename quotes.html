@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neon Quotes</title>
+  <link rel="stylesheet" href="vorda.css">
+  <style>
+    .quote-container { text-align: center; max-width: 800px; margin: 40px auto; }
+    .quote-box {
+      padding: 30px; border: 2px solid var(--neon); border-radius: 20px;
+      box-shadow: 0 0 20px var(--neon), inset 0 0 10px var(--neon);
+      background: rgba(0,0,20,0.7); font-size: 1.3rem; line-height: 1.6;
+      min-height: 150px; display: flex; justify-content: center; align-items: center;
+      text-shadow: 0 0 12px var(--neon);
+      opacity: 0; transform: translateY(15px); transition: all 0.5s ease;
+    }
+    .quote-box.show { opacity: 1; transform: translateY(0); }
+    .author { margin-top: 15px; font-size: 1.1rem; opacity: 0.85; }
+    .controls { margin-top: 20px; display: flex; justify-content: center; gap: 15px; }
+    .back-link { margin-top: 20px; display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <div class="quote-container">
+    <h1>Quotes for life</h1>
+
+    <div class="panel">
+      <label for="category">Choose Category:</label>
+      <select id="category">
+        <option value="motivational" selected>Motivational</option>
+        <option value="bible">Bible</option>
+      </select>
+    </div>
+
+    <div class="quote-box" id="quoteText">Click next to see a quote!</div>
+    <div class="author" id="quoteAuthor"></div>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn">⬅ Previous</button>
+      <button class="btn" id="randomBtn">🎲 Random</button>
+      <button class="btn" id="nextBtn">➡ Next</button>
+    </div>
+
+    <a href="menu.html" class="btn back-link">⬅ Back to Menu</a>
+  </div>
+
+  <script>
+    // --- QUOTES DATA ---
+    const motivationalQuotes = [
+      {q:"The only limit to our realization of tomorrow is our doubts of today.", a:"Franklin D. Roosevelt"},
+      {q:"In the middle of every difficulty lies opportunity.", a:"Albert Einstein"},
+      {q:"Success usually comes to those who are too busy to be looking for it.", a:"Henry David Thoreau"},
+      {q:"Do what you can, with what you have, where you are.", a:"Theodore Roosevelt"},
+      {q:"It always seems impossible until it’s done.", a:"Nelson Mandela"},
+      {q:"Don’t watch the clock; do what it does. Keep going.", a:"Sam Levenson"},
+      {q:"Act as if what you do makes a difference. It does.", a:"William James"},
+      {q:"Happiness is not something ready made. It comes from your own actions.", a:"Dalai Lama"},
+      {q:"Opportunities don't happen, you create them.", a:"Chris Grosser"},
+      {q:"Everything you’ve ever wanted is on the other side of fear.", a:"George Addair"},
+      {q:"Start where you are. Use what you have. Do what you can.", a:"Arthur Ashe"},
+      {q:"Dream big and dare to fail.", a:"Norman Vaughan"},
+      {q:"What you get by achieving your goals is not as important as what you become by achieving your goals.", a:"Zig Ziglar"},
+      {q:"Hardships often prepare ordinary people for an extraordinary destiny.", a:"C.S. Lewis"},
+      {q:"Believe you can and you're halfway there.", a:"Theodore Roosevelt"},
+      {q:"Perseverance is not a long race; it is many short races one after another.", a:"Walter Elliot"},
+      {q:"Do not wait to strike till the iron is hot, but make it hot by striking.", a:"William Butler Yeats"},
+      {q:"Keep your face always toward the sunshine—and shadows will fall behind you.", a:"Walt Whitman"},
+      {q:"If you want to lift yourself up, lift up someone else.", a:"Booker T. Washington"},
+      {q:"Quality is not an act, it is a habit.", a:"Aristotle"},
+      {q:"Don’t be pushed around by the fears in your mind. Be led by the dreams in your heart.", a:"Roy T. Bennett"},
+      {q:"Go confidently in the direction of your dreams! Live the life you’ve imagined.", a:"Henry David Thoreau"},
+      {q:"Do not pray for an easy life, pray for the strength to endure a difficult one.", a:"Bruce Lee"},
+      {q:"The best way to predict the future is to invent it.", a:"Alan Kay"},
+      {q:"Fall seven times and stand up eight.", a:"Japanese Proverb"},
+      {q:"Courage is not the absence of fear, but the triumph over it.", a:"Nelson Mandela"},
+      {q:"Limit your 'always' and your 'nevers'.", a:"Amy Poehler"},
+      {q:"Failure is success in progress.", a:"Albert Einstein"},
+      {q:"A journey of a thousand miles begins with a single step.", a:"Lao Tzu"},
+      {q:"Turn your wounds into wisdom.", a:"Oprah Winfrey"}
+    ];
+
+    const bibleQuotes = [
+      {q:"I can do all things through Christ who strengthens me.", a:"Philippians 4:13"},
+      {q:"The Lord is my shepherd; I shall not want.", a:"Psalm 23:1"},
+      {q:"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you.", a:"Jeremiah 29:11"},
+      {q:"The joy of the Lord is your strength.", a:"Nehemiah 8:10"},
+      {q:"Trust in the Lord with all your heart and lean not on your own understanding.", a:"Proverbs 3:5"},
+      {q:"Be still, and know that I am God.", a:"Psalm 46:10"},
+      {q:"The Lord is my light and my salvation; whom shall I fear?", a:"Psalm 27:1"},
+      {q:"With God all things are possible.", a:"Matthew 19:26"},
+      {q:"God is our refuge and strength, an ever-present help in trouble.", a:"Psalm 46:1"},
+      {q:"Cast all your anxiety on him because he cares for you.", a:"1 Peter 5:7"},
+      {q:"The Lord is close to the brokenhearted.", a:"Psalm 34:18"},
+      {q:"If God is for us, who can be against us?", a:"Romans 8:31"},
+      {q:"Faith is the substance of things hoped for, the evidence of things not seen.", a:"Hebrews 11:1"},
+      {q:"The name of the Lord is a strong tower; the righteous run into it and are safe.", a:"Proverbs 18:10"},
+      {q:"Love is patient, love is kind. It does not envy, it does not boast, it is not proud.", a:"1 Corinthians 13:4"},
+      {q:"Do unto others as you would have them do unto you.", a:"Luke 6:31"},
+      {q:"Blessed are the peacemakers, for they will be called children of God.", a:"Matthew 5:9"},
+      {q:"Let everything that has breath praise the Lord.", a:"Psalm 150:6"},
+      {q:"Come to me, all you who are weary and burdened, and I will give you rest.", a:"Matthew 11:28"},
+      {q:"Seek first his kingdom and his righteousness, and all these things will be given to you as well.", a:"Matthew 6:33"},
+      {q:"Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", a:"Joshua 1:9"},
+      {q:"The Lord will fight for you; you need only to be still.", a:"Exodus 14:14"},
+      {q:"Rejoice always, pray continually, give thanks in all circumstances.", a:"1 Thessalonians 5:16-18"},
+      {q:"The Lord is compassionate and gracious, slow to anger, abounding in love.", a:"Psalm 103:8"},
+      {q:"We love because he first loved us.", a:"1 John 4:19"},
+      {q:"Even though I walk through the darkest valley, I will fear no evil, for you are with me.", a:"Psalm 23:4"},
+      {q:"The fear of the Lord is the beginning of wisdom.", a:"Proverbs 9:10"},
+      {q:"My grace is sufficient for you, for my power is made perfect in weakness.", a:"2 Corinthians 12:9"},
+      {q:"For God so loved the world that he gave his one and only Son.", a:"John 3:16"},
+      {q:"The steadfast love of the Lord never ceases; his mercies never come to an end.", a:"Lamentations 3:22"}
+    ];
+
+    // --- STATE ---
+    let categoryIndexes = { motivational: 0, bible: 0 };
+    let currentCategory = "motivational";
+
+    const quoteBox = document.getElementById("quoteText");
+    const quoteAuthor = document.getElementById("quoteAuthor");
+    const categorySelect = document.getElementById("category");
+
+    function getPool() {
+      return currentCategory === "motivational" ? motivationalQuotes : bibleQuotes;
+    }
+
+    function showQuote() {
+      const pool = getPool();
+      let index = categoryIndexes[currentCategory];
+      if (index < 0) index = pool.length - 1;
+      if (index >= pool.length) index = 0;
+      categoryIndexes[currentCategory] = index;
+
+      // Animate fade-in
+      quoteBox.classList.remove("show");
+      setTimeout(() => {
+        quoteBox.textContent = `"${pool[index].q}"`;
+        quoteAuthor.textContent = `— ${pool[index].a}`;
+        quoteBox.classList.add("show");
+      }, 150);
+    }
+
+    // --- EVENT LISTENERS ---
+    categorySelect.addEventListener("change", () => {
+      currentCategory = categorySelect.value;
+      showQuote();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      categoryIndexes[currentCategory]++;
+      showQuote();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      categoryIndexes[currentCategory]--;
+      showQuote();
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const pool = getPool();
+      categoryIndexes[currentCategory] = Math.floor(Math.random() * pool.length);
+      showQuote();
+    });
+
+    // --- START WITH RANDOM QUOTE ---
+    categoryIndexes[currentCategory] = Math.floor(Math.random() * getPool().length);
+    showQuote();
+  </script>
+</body>
+</html>

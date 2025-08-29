@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Riddle Challenge</title>
+  <link rel="stylesheet" href="vorda.css">
+  <style>
+    .riddle-container { text-align: center; max-width: 900px; margin: 40px auto; }
+    .panel {
+      border: 2px solid var(--neon); border-radius: 16px; padding: 20px;
+      margin-bottom: 20px; box-shadow: 0 0 20px var(--neon), inset 0 0 10px var(--neon);
+      background: rgba(0,0,0,0.3);
+    }
+    .riddle-question { font-size: 1.3rem; margin-bottom: 20px; text-shadow: 0 0 12px var(--neon); animation: fadeIn 1s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .options button { width: 100%; }
+    .scoreboard { display: flex; justify-content: space-around; margin-top: 10px; }
+    .back-link { margin-top: 20px; display: inline-block; }
+    .reset-btn { margin-top: 15px; }
+    .summary-popup { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85);
+      display:none; justify-content:center; align-items:center; z-index:1000; }
+    .summary-box {
+      background: rgba(0,0,40,0.95); padding:40px; border-radius:16px; border:3px solid var(--neon);
+      box-shadow: 0 0 25px var(--neon), inset 0 0 12px var(--neon); text-align:center; max-width:500px;
+    }
+    .summary-box h2 { text-shadow:0 0 15px var(--neon); margin-bottom:20px; }
+    .summary-buttons { margin-top:20px; display:flex; gap:15px; justify-content:center; }
+  </style>
+</head>
+<body>
+
+  <div class="riddle-container">
+    <h1>🧩Riddle Challenge</h1>
+
+    <div class="panel">
+      <label for="level">Select Level:</label>
+      <select id="level">
+        <option value="beginner" selected>Beginner</option>
+        <option value="hard">Hard</option>
+        <option value="expert">Expert</option>
+      </select>
+    </div>
+
+    <div class="panel">
+      <div id="progress">Riddle 1 of 15</div>
+      <div class="riddle-question" id="riddleText">Click Next to start your riddle!</div>
+      <div class="options" id="options"></div>
+      <input type="text" id="expertAnswer" placeholder="Type your answer..." style="display:none;">
+      <button class="btn" id="submitBtn" style="display:none;">Submit</button>
+    </div>
+
+    <div class="panel scoreboard">
+      <div>✅ Correct: <span id="scoreCorrect">0</span></div>
+      <div>❌ Wrong: <span id="scoreWrong">0</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="nextBtn">➡ Next Riddle</button>
+      <button class="btn reset-btn" id="resetBtn">🔄 Reset Progress</button>
+    </div>
+
+    <p id="feedback" style="margin-top:15px; font-size:1.1rem;"></p>
+
+    <a href="menu.html" class="btn back-link">⬅ Back to Menu</a>
+  </div>
+
+  <!-- SUMMARY POPUP -->
+  <div class="summary-popup" id="summaryPopup">
+    <div class="summary-box">
+      <h2 id="summaryTitle">Level Complete!</h2>
+      <p id="summaryText"></p>
+      <div class="summary-buttons">
+        <button class="btn" id="restartBtn">🔄 Restart Level</button>
+        <button class="btn" id="changeBtn">⚡ Change Level</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- FULL RIDDLES BANK ---
+    const beginnerRiddles = [
+      {q:"What has to be broken before you can use it?", options:["An egg","A door","A glass","A secret"], a:"An egg"},
+      {q:"I’m tall when I’m young, and short when I’m old. What am I?", options:["A candle","A pencil","A tree","A match"], a:"A candle"},
+      {q:"What has hands but can’t clap?", options:["A clock","A statue","A glove","A puppet"], a:"A clock"},
+      {q:"What has a face and two hands but no arms or legs?", options:["A clock","A mirror","A robot","A mask"], a:"A clock"},
+      {q:"What has one eye but cannot see?", options:["A needle","A storm","A button","A tornado"], a:"A needle"},
+      {q:"What has many teeth but can’t bite?", options:["A comb","A zipper","A saw","A rake"], a:"A comb"},
+      {q:"I’m always running but never move. What am I?", options:["A clock","A river","A fan","A treadmill"], a:"A river"},
+      {q:"The more you take from me, the bigger I get. What am I?", options:["A hole","A secret","A shadow","A debt"], a:"A hole"},
+      {q:"What can you catch but not throw?", options:["A cold","A ball","A fish","A frisbee"], a:"A cold"},
+      {q:"What goes up but never comes down?", options:["Age","Smoke","A balloon","Rain"], a:"Age"},
+      {q:"What has keys but no locks?", options:["A piano","A keyboard","A typewriter","All of the above"], a:"A piano"},
+      {q:"I fly without wings, I cry without eyes. What am I?", options:["A cloud","The wind","A storm","Smoke"], a:"A cloud"},
+      {q:"What has legs but doesn’t walk?", options:["A chair","A table","A bed","All of the above"], a:"A table"},
+      {q:"What belongs to you but is used more by others?", options:["Your name","Your phone","Your clothes","Your house"], a:"Your name"},
+      {q:"What is full of holes but still holds water?", options:["A sponge","A net","A bucket","A strainer"], a:"A sponge"}
+    ];
+
+    const hardRiddles = [
+      {q:"The more of me you take, the more you leave behind. What am I?", options:["Steps","Memories","Time","Shadows"], a:"Steps"},
+      {q:"What gets wetter the more it dries?", options:["A towel","The sun","A sponge","The sea"], a:"A towel"},
+      {q:"Forward I am heavy, backward I am not. What am I?", options:["Ton","Stone","Truck","Boat"], a:"Ton"},
+      {q:"The more you share me, the less I become. What am I?", options:["A secret","Money","Love","Knowledge"], a:"A secret"},
+      {q:"What invention lets you look right through a wall?", options:["A window","X-ray","Glasses","Mirror"], a:"A window"},
+      {q:"The more you take away from me, the bigger I become. What am I?", options:["A hole","A debt","Darkness","A secret"], a:"A hole"},
+      {q:"I am always in front of you but can’t be seen. What am I?", options:["The future","Your breath","Air","A dream"], a:"The future"},
+      {q:"What comes once in a minute, twice in a moment, but never in a thousand years?", options:["The letter M","The sun","Time","A second"], a:"The letter M"},
+      {q:"What runs but never walks, has a mouth but never talks?", options:["A river","The wind","Electricity","Blood"], a:"A river"},
+      {q:"What disappears as soon as you say its name?", options:["Silence","A secret","Darkness","Shadow"], a:"Silence"},
+      {q:"What has cities, but no houses; forests, but no trees; and water, but no fish?", options:["A map","A dream","A book","A video game"], a:"A map"},
+      {q:"I have branches, but no fruit, trunk, or leaves. What am I?", options:["A bank","A river","A road","A family"], a:"A bank"},
+      {q:"I’m light as a feather, but the strongest person can’t hold me for long. What am I?", options:["Breath","Smoke","A bubble","A flame"], a:"Breath"},
+      {q:"What has 13 hearts but no other organs?", options:["A deck of cards","A puzzle","A song","A story"], a:"A deck of cards"},
+      {q:"I can be cracked, made, told, and played. What am I?", options:["A joke","An egg","A code","A record"], a:"A joke"}
+    ];
+
+    const expertRiddles = [
+      {q:"I speak without a mouth and hear without ears. What am I?", a:"Echo"},
+      {q:"The person who makes it, sells it. The person who buys it never uses it. The person who uses it never knows they’re using it. What is it?", a:"Coffin"},
+      {q:"The more you take, the more you leave behind. What am I?", a:"Footsteps"},
+      {q:"I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?", a:"Map"},
+      {q:"I am not alive, but I can grow. I don’t have lungs, but I need air. What am I?", a:"Fire"},
+      {q:"You see me once in June, twice in November, but not at all in May. What am I?", a:"The letter e"},
+      {q:"The more you take from me, the more you leave behind. What am I?", a:"Footsteps"},
+      {q:"I can travel around the world while staying in a corner. What am I?", a:"Stamp"},
+      {q:"The one who makes me doesn’t need me. The one who buys me doesn’t use me. What am I?", a:"Coffin"},
+      {q:"What has many keys but cannot open a single lock?", a:"Piano"},
+      {q:"What has an endless supply of letters, but starts empty?", a:"Mailbox"},
+      {q:"I’m always hungry, I must always be fed. The finger I touch, will soon turn red. What am I?", a:"Fire"},
+      {q:"I’m invisible, weightless, and if you put me in a barrel, I’ll make it lighter. What am I?", a:"Hole"},
+      {q:"The more you take out of me, the bigger I become. What am I?", a:"Hole"},
+      {q:"I can fly without wings and cry without eyes. What am I?", a:"Cloud"}
+    ];
+
+    const spurUpPhrases = ["💡 Brilliant!","🔥 Genius!","🌟 Neon mind!","🚀 Expert mode master!"];
+
+    // --- Game Logic ---
+    let currentLevel = "beginner";
+    let index = 0;
+    let score = JSON.parse(localStorage.getItem("riddleScore")) || { correct: 0, wrong: 0 };
+
+    const riddleText = document.getElementById('riddleText');
+    const optionsDiv = document.getElementById('options');
+    const expertInput = document.getElementById('expertAnswer');
+    const submitBtn = document.getElementById('submitBtn');
+    const feedback = document.getElementById('feedback');
+    const scoreCorrectEl = document.getElementById('scoreCorrect');
+    const scoreWrongEl = document.getElementById('scoreWrong');
+    const levelSelect = document.getElementById('level');
+    const progressEl = document.getElementById('progress');
+    const resetBtn = document.getElementById('resetBtn');
+    const summaryPopup = document.getElementById('summaryPopup');
+    const summaryText = document.getElementById('summaryText');
+    const restartBtn = document.getElementById('restartBtn');
+    const changeBtn = document.getElementById('changeBtn');
+
+    levelSelect.addEventListener("change", () => { currentLevel = levelSelect.value; index = 0; nextRiddle(); });
+    document.getElementById('nextBtn').addEventListener("click", () => { index++; nextRiddle(); });
+    submitBtn.addEventListener("click", checkExpertAnswer);
+    resetBtn.addEventListener("click", resetProgress);
+    restartBtn.addEventListener("click", restartLevel);
+    changeBtn.addEventListener("click", () => { summaryPopup.style.display = "none"; levelSelect.focus(); });
+
+    function getPool() {
+      if (currentLevel === "beginner") return beginnerRiddles;
+      if (currentLevel === "hard") return hardRiddles;
+      return expertRiddles;
+    }
+
+    function nextRiddle() {
+      const pool = getPool();
+      if (index >= pool.length) { showSummary(pool.length); return; }
+      const currentRiddle = pool[index];
+      progressEl.textContent = `Riddle ${index+1} of ${pool.length}`;
+      feedback.textContent = "";
+      riddleText.textContent = currentRiddle.q;
+      optionsDiv.innerHTML = "";
+      expertInput.style.display = "none";
+      submitBtn.style.display = "none";
+      if (currentLevel !== "expert") {
+        currentRiddle.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.textContent = opt;
+          btn.onclick = () => checkAnswer(opt, currentRiddle.a);
+          optionsDiv.appendChild(btn);
+        });
+      } else {
+        expertInput.value = "";
+        expertInput.style.display = "block";
+        submitBtn.style.display = "inline-block";
+      }
+    }
+
+    function checkAnswer(selected, correct) {
+      if (selected.toLowerCase() === correct.toLowerCase()) { feedback.textContent = "✅ Correct!"; score.correct++; }
+      else { feedback.textContent = `❌ Wrong! Correct answer: ${correct}`; score.wrong++; }
+      saveScore(); updateScores();
+    }
+
+    function checkExpertAnswer() {
+      const pool = getPool(); const currentRiddle = pool[index]; const answer = expertInput.value.trim();
+      if (!answer) return;
+      if (answer.toLowerCase() === currentRiddle.a.toLowerCase()) {
+        const phrase = spurUpPhrases[Math.floor(Math.random() * spurUpPhrases.length)];
+        feedback.textContent = "✅ Correct! " + phrase; score.correct++;
+      } else { feedback.textContent = `❌ Wrong! Correct answer: ${currentRiddle.a}`; score.wrong++; }
+      saveScore(); updateScores();
+    }
+
+    function showSummary(total) { summaryText.textContent = `You finished the ${currentLevel} level! Score: ${score.correct} correct, ${score.wrong} wrong (out of ${total}).`; summaryPopup.style.display = "flex"; }
+    function restartLevel() { index = 0; summaryPopup.style.display = "none"; nextRiddle(); }
+    function saveScore() { localStorage.setItem("riddleScore", JSON.stringify(score)); }
+    function updateScores() { scoreCorrectEl.textContent = score.correct; scoreWrongEl.textContent = score.wrong; }
+    function resetProgress() { score = { correct: 0, wrong: 0 }; localStorage.removeItem("riddleScore"); updateScores(); feedback.textContent = "🔄 Progress reset!"; }
+
+    updateScores(); nextRiddle();
+  </script>
+</body>
+</html>

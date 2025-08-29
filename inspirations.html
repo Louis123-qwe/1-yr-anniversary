@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inspirations & Life Hacks</title>
+  <link rel="stylesheet" href="vorda.css">
+  <style>
+    .inspire-container {
+      text-align: center;
+      max-width: 800px;
+      margin: 40px auto;
+    }
+
+    .quote-box {
+      border: 3px solid var(--neon);
+      border-radius: 16px;
+      padding: 30px;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      min-height: 150px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px var(--neon), inset 0 0 10px var(--neon);
+      background: rgba(0, 0, 0, 0.3);
+      text-shadow: 0 0 10px var(--neon);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .controls {
+      margin-top: 20px;
+    }
+
+    .back-link {
+      margin-top: 30px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="inspire-container">
+    <h1>✨ Inspirations & Life Hacks ✨</h1>
+    <p>Click Next to discover new advice</p>
+
+    <div class="quote-box" id="quoteBox">
+      Loading inspiration...
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="nextBtn">➡ Next</button>
+    </div>
+
+    <a href="menu.html" class="btn back-link">⬅ Back to Menu</a>
+  </div>
+
+  <script>
+    const quotes = [
+      "Smile when you first meet someone — people mirror your energy and it makes you instantly more likeable.",
+      "If you want someone to like you, ask them for a small favor. It tricks the brain into valuing you more.",
+      "Break big goals into tiny steps. The brain loves small wins — momentum builds motivation.",
+      "Drink water before a big task; hydration boosts focus and memory instantly.",
+      "Want to remember something? Tell it to someone else — teaching strengthens memory.",
+      "When anxious, count objects in the room. This grounds your mind in the present.",
+      "If you can’t decide, flip a coin — your instant gut reaction reveals your true choice.",
+      "Compliment people on effort, not just talent. It inspires growth and resilience.",
+      "Use people’s names in conversation. It creates instant trust and connection.",
+      "Stand tall and breathe deep. Your posture can trick your brain into confidence.",
+      "Writing down worries before bed clears your mind and helps you sleep faster.",
+      "When learning, mix subjects or problems. Variety helps your brain retain better.",
+      "If you’re nervous speaking, slow down. Silence feels longer to you than the audience.",
+      "Replace 'I have to' with 'I get to' — this simple shift rewires your mindset to gratitude.",
+      "Walk while you think — movement unlocks creativity and problem solving.",
+      "People remember how you make them feel more than what you say. Choose kindness.",
+      "Keep your workspace tidy — clutter drains focus more than you realize.",
+      "Reward yourself with something small after finishing tasks — dopamine fuels habits.",
+      "Deep breaths (4 in, 6 out) reduce stress faster than coffee boosts alertness.",
+      "Don’t compare your chapter 1 to someone else’s chapter 20 — growth is personal."
+    ];
+
+    let index = 0;
+    const quoteBox = document.getElementById('quoteBox');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function showQuote(i) {
+      quoteBox.style.animation = "none"; // reset animation
+      void quoteBox.offsetWidth; // reflow to restart animation
+      quoteBox.textContent = quotes[i];
+      quoteBox.style.animation = "fadeIn 1s ease";
+    }
+
+    nextBtn.addEventListener('click', () => {
+      index = (index + 1) % quotes.length;
+      showQuote(index);
+    });
+
+    // Init
+    showQuote(index);
+  </script>
+
+</body>
+</html>

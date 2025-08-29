@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Friendship Anniversary - Login</title>
+  <link rel="stylesheet" href="vorda.css">
+</head>
+<body>
+
+  <div class="login-container">
+    <h1>✨ Welcome ✨</h1>
+    <h2>1 Yr Friendship Anniversary</h2>
+    <p>Please login to continue</p>
+
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Enter Username" required><br>
+      <input type="password" id="password" placeholder="Enter Password" required><br>
+      <button type="submit" class="btn">Login</button>
+    </form>
+
+    <p id="errorMsg" style="color: red; margin-top: 10px;"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const password = document.getElementById('password').value.trim();
+
+      // Only one password works
+      if (password.toLowerCase() === "lazy ass") {
+        window.location.href = "menu.html"; // Redirect to menu page
+      } else {
+        errorMsg.textContent = "❌ Wrong password! Try again.";
+      }
+    });
+  </script>
+
+</body>
+</html>
